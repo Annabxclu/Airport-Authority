@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Kestrel Field airport sim</title>
-<meta name="claude:search" content="A top-down airport management and tycoon game in the style of airport building sims. Players lay out a multi-floor terminal with entrances, check-in desks, security lanes with x-ray belts and body scanners, gates, shops, food courts, restrooms, escalators, elevators and baggage claim carousels, then buy aircraft, open routes and build a flight timetable. Passengers queue, clear security, shop and board while planes land, taxi, park at jet bridges, push back and take off, with a day and night cycle. Players also lay baggage conveyor belts with bag scanners, hire staff across shifts, and sign contracts with partner airlines.">
+<meta name="claude:search" content="A top-down airport management and tycoon game in the style of airport building sims. Players lay out a multi-floor terminal with entrances, check-in desks, security lanes with x-ray belts and body scanners, gates, shops, food courts, restrooms, escalators, elevators and baggage claim carousels, then buy aircraft, open routes and build a flight timetable. Passengers queue, clear security, shop and board while planes land, taxi, park at jet bridges, push back and take off, with a day and night cycle. Players also lay baggage conveyor belts with bag scanners, hire staff across shifts, and sign contracts with partner airlines. Stores are built from scratch: paint a store area, add a register, shelves, display cases, fridges and coffee stations, then choose products, set prices and restock.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -187,17 +187,30 @@ const OD={
  plant:{n:'Planter',w:1,h:1,cost:150,up:0,solid:sol1,d:'Greenery. Purely good vibes.'},
  stairs:{n:'Stairs',w:1,h:2,cost:6000,up:0,conn:1,d:'Links this level to the one above. Slow but cheap.'},
  escalator:{n:'Escalator',w:1,h:3,cost:14000,up:120,conn:2,d:'Fast link to the level above.'},
+ register:{n:'Register',w:1,h:1,cost:2500,up:20,svc:[0,1],cap:1,time:.35,solid:sol1,store:1,d:'Customers pay here. Needs a store clerk.'},
+ shelf:{n:'Shelf',w:1,h:1,cost:800,up:0,solid:sol1,store:1,fx:1,d:'Sells books, gifts, toys, clothes, snacks and more.'},
+ display:{n:'Display case',w:1,h:1,cost:1500,up:0,solid:sol1,store:1,fx:1,d:'Glass case for perfume, watches, headphones and sunglasses.'},
+ fridge:{n:'Drinks fridge',w:1,h:1,cost:1800,up:20,solid:sol1,store:1,fx:1,d:'Water, soda, sandwiches and salads.'},
+ coffee:{n:'Coffee station',w:1,h:1,cost:2500,up:20,solid:sol1,store:1,fx:1,d:'Coffee, tea and pastries.'},
  makeup:{n:'Bag makeup',w:2,h:2,cost:15000,up:100,f0:1,lot:1,solid:sol1,d:'Outbound bags gather here for loading. Run a belt into it from check-in.'},
  unload:{n:'Bag unload',w:1,h:1,cost:8000,up:60,f0:1,lot:1,solid:sol1,d:'Tugs drop arriving bags here. Lay a belt from the tile below it to a carousel.'},
  staffroom:{n:'Staff room',w:2,h:2,cost:6000,up:50,f0:1,solid:sol1,d:'Staff start and end their shifts here.'},
  elevator:{n:'Elevator',w:2,h:2,cost:18000,up:150,conn:3,d:'Links to the level above. Passengers wait for the car.'}};
 const FOODS=['cafe','burger','bar'],SHOPS=['souvenir','news','duty','fashion'];
+const PROD={mag:{n:'Magazines',p:6,c:2,k:'shop',fx:'shelf',col:'#e05a47'},book:{n:'Books',p:15,c:6,k:'shop',fx:'shelf',col:'#3b7dd8'},souv:{n:'Souvenirs',p:18,c:7,k:'shop',fx:'shelf',col:'#e0794a'},toy:{n:'Toys',p:22,c:9,k:'shop',fx:'shelf',col:'#f0b429'},pillow:{n:'Neck pillows',p:25,c:8,k:'shop',fx:'shelf',col:'#8e5bd1'},cloth:{n:'Clothing',p:45,c:18,k:'shop',fx:'shelf',col:'#c2407a'},choc:{n:'Chocolate',p:10,c:4,k:'food',fx:'shelf',col:'#7a4a2b'},snack:{n:'Snacks',p:5,c:1.6,k:'food',fx:'shelf',col:'#41a85f'},
+ charger:{n:'Phone chargers',p:25,c:8,k:'shop',fx:'display',col:'#5c6b80'},phones:{n:'Headphones',p:60,c:28,k:'shop',fx:'display',col:'#1f2a44'},sun:{n:'Sunglasses',p:40,c:14,k:'shop',fx:'display',col:'#2bb3b1'},perf:{n:'Perfume',p:70,c:30,k:'shop',fx:'display',col:'#e07bb0'},watch:{n:'Watches',p:120,c:60,k:'shop',fx:'display',col:'#c9a227'},
+ water:{n:'Bottled water',p:3,c:.6,k:'food',fx:'fridge',col:'#62b6ff'},soda:{n:'Soda',p:4,c:1,k:'food',fx:'fridge',col:'#d63a3a'},sand:{n:'Sandwiches',p:9,c:3.5,k:'food',fx:'fridge',col:'#e7c27a'},salad:{n:'Salads',p:11,c:4,k:'food',fx:'fridge',col:'#5fb84a'},
+ coffee:{n:'Coffee',p:5,c:1,k:'food',fx:'coffee',col:'#6b4226'},tea:{n:'Tea',p:4,c:.6,k:'food',fx:'coffee',col:'#a8742f'},pastry:{n:'Pastries',p:4,c:1.2,k:'food',fx:'coffee',col:'#e2b05a'}};
+const MAXSTOCK=24,STORE_COST=30;
+const STORENAMES=['Skyline Gifts','Compass News','Jet Set Style','Duty Free','Runway Treats','Cloud Nine','Gate Goods','Wings and Things','Travel Mart','The Corner Shop','Departure Deli','Wanderlust','Altitude','Carry On'];
+const STORECOLS=['#c2407a','#7c4fb0','#e0794a','#2f6d8a','#3a8f5c','#d8432f','#b5651d','#2bb3b1'];
 const TOOLS={_floor:{n:'Floor',paint:1,d:'Drag to lay floor. Upper levels need floor below.'},_wall:{n:'Wall',paint:1,d:'Drag to build walls on floor.'},_sec:{n:'Secure zone',paint:1,d:'Drag to mark airside (after security). Drag again to clear.'},_erase:{n:'Bulldoze',paint:1,d:'Drag to remove objects, walls, floor or stands. 50% refund.'},
  _S:{n:'Stand, small',stand:'S',place:1,cost:15000,d:'Turboprops and regional jets.'},_M:{n:'Stand, medium',stand:'M',place:1,cost:28000,d:'Narrowbodies and smaller.'},_L:{n:'Stand, large',stand:'L',place:1,cost:45000,d:'Any aircraft, widebodies included.'}};
 for(const k in OD) TOOLS[k]={n:OD[k].n,place:1,obj:k,cost:OD[k].cost,d:OD[k].d};
 TOOLS._belt={n:'Baggage belt',paint:1,costTxt:'$150 per tile',d:'Ground level. Drag from start to end; bags flow toward where you lift. Tap a belt to turn it.',pd:'Drag from start to end. Bags flow toward where you lift your finger.'};TOOLS._scan={n:'Bag scanner',paint:1,costTxt:'$20,000',d:'Tap a belt tile to add an x-ray scanner. Outbound bags must pass one.',pd:'Tap a belt tile to add a scanner.'};
+TOOLS._store={n:'Store area',paint:1,costTxt:'$30 per tile',d:'Drag over floor to make a shop or café. Then add a register and fixtures inside.',pd:'Drag over floor. Start on an existing store to make it bigger.'};
 TOOLS._floor.costTxt='$40 per tile';TOOLS._wall.costTxt='$25 per tile';TOOLS._sec.costTxt='Free';TOOLS._erase.costTxt='Refund 50%';
-const CATS=[['Structure',['_floor','_wall','_sec','_erase']],['Terminal',['entrance','checkin','security','carousel','gate','seats','fids','staffroom']],['Baggage',['_belt','_scan','makeup','unload']],['Food & shops',['cafe','burger','bar','table','souvenir','news','duty','fashion','restroom','plant']],['Levels',['stairs','escalator','elevator']],['Airside',['_S','_M','_L']]];
+const CATS=[['Structure',['_floor','_wall','_sec','_erase']],['Terminal',['entrance','checkin','security','carousel','gate','seats','fids','staffroom']],['Baggage',['_belt','_scan','makeup','unload']],['Stores & food',['_store','register','shelf','display','fridge','coffee','cafe','burger','bar','table','restroom','plant']],['Levels',['stairs','escalator','elevator']],['Airside',['_S','_M','_L']]];
 const SHIRTS=['#e05a47','#3b7dd8','#41a85f','#f0b429','#8e5bd1','#e07bb0','#2bb3b1','#ef7e32','#5c6b80','#d3d6db','#1f2a44','#a33b3b'];
 const SKINS=['#f2d0b1','#e0ac85','#c68863','#8d5a3c','#5e3b26','#f6dcc6'];
 const BAGS=['#d63a3a','#2a64c8','#2f2f35','#e7a21b','#2d9a5a','#8f4fc4','#1a8fa0','#c75b1a'];
@@ -213,9 +226,9 @@ const turnTo=(h,t,r)=>{const d=angN(t-h);return Math.abs(d)<=r?t:h+Math.sign(d)*
 
 // ================= state =================
 let S=null;
-const R={floor:0,occ:[],sol:[],link:[],ent:new Uint8Array(W),byId:{},pax:[],acs:[],veh:[],insts:[],fx:[],made:new Set(),rwy:null,alerts:new Map(),upk:0,nid:1,night:null,gdirty:true,sel:null,carRR:0,lastDay:-1,pid:1,crew:new Map(),bags:[],litter:[],bagRun:false,wage:null,scanT:0};
+const R={floor:0,occ:[],sol:[],link:[],ent:new Uint8Array(W),byId:{},pax:[],acs:[],veh:[],insts:[],fx:[],made:new Set(),rwy:null,alerts:new Map(),upk:0,nid:1,night:null,gdirty:true,sel:null,carRR:0,lastDay:-1,pid:1,crew:new Map(),storeAt:[...Array(NF)].map(()=>new Int32Array(N)),bags:[],litter:[],bagRun:false,wage:null,scanT:0};
 for(let f=0;f<NF;f++){R.occ.push(new Int32Array(N));R.sol.push(new Uint8Array(N));R.link.push(new Uint8Array(N))}
-function blank(){return{v:1,money:600000,time:5*60+40,T:[...Array(NF)].map(()=>new Uint8Array(N)),Z:[...Array(NF)].map(()=>new Uint8Array(N)),B:new Uint8Array(N),staff:[],contracts:[],offers:[],objs:[],stands:[],planes:[],sched:[],unl:CITIES.map(()=>false),nid:1,led:{},days:[],moods:[],stats:{served:0,missed:0,arr:0,sales:0},loan:0}}
+function blank(){return{v:1,money:600000,time:5*60+40,T:[...Array(NF)].map(()=>new Uint8Array(N)),Z:[...Array(NF)].map(()=>new Uint8Array(N)),B:new Uint8Array(N),stores:[],staff:[],contracts:[],offers:[],objs:[],stands:[],planes:[],sched:[],unl:CITIES.map(()=>false),nid:1,led:{},days:[],moods:[],stats:{served:0,missed:0,arr:0,sales:0},loan:0}}
 const now=()=>S.time;
 function earn(k,v){S.money+=v;S.led[k]=(S.led[k]||0)+v}
 function spend(k,v){S.money-=v;S.led[k]=(S.led[k]||0)-v}
@@ -246,6 +259,8 @@ function rebuild(){
    if(o.t==='entrance'&&o.y+dy===BY1)R.ent[o.x+dx]=1}}
  for(let i=0;i<N;i++)if(S.B[i])R.sol[0][i]=1;
  for(const p of S.planes)up+=PT[p.type].up;
+ for(let f=0;f<NF;f++)R.storeAt[f].fill(0);for(const st of S.stores)for(const i of st.tiles)R.storeAt[st.f][i]=st.id;
+ for(const o of S.objs){if(!OD[o.t].store)continue;o.store=R.storeAt[o.f][o.y*W+o.x];if(o.t==='register'){o.svc=[0,1];for(const[dx,dy]of[[0,1],[-1,0],[1,0],[0,-1]])if(walk(o.f,o.x+dx,o.y+dy,0)){o.svc=[dx,dy];break}}}
  R.upk=up;R.night=null;
 }
 function initRT(o){const d=OD[o.t];if(d.svc&&!o.q){o.q=[];o.sv=[];o.inb=0}if(d.seats&&!o.oc)o.oc=d.seats.map(()=>0);if(o.t==='security'&&!o.trays){o.trays=[];o.flash=null}if(o.t==='carousel'&&!o.bags){o.bags=[];o.pend=[]}}
@@ -284,6 +299,7 @@ function canPlace(k,f,x,y){
  for(let dy=0;dy<d.h;dy++)for(let dx=0;dx<d.w;dx++){const tx=x+dx,ty=y+dy;if(!inBZ(tx,ty))return'Must be inside the terminal';const i=ty*W+tx;
   if(S.T[f][i]!==1&&!(d.lot&&f===0&&S.T[f][i]===0))return d.lot?'Needs floor or empty lot':'Needs floor (not wall)';if(f===0&&S.B[i])return'A belt is in the way';if(R.occ[f][i])return'Space is taken';
   if(d.conn){if(S.T[f+1][i]!==1)return'Needs floor on the level above';if(R.occ[f+1][i])return'Space above is taken'}}
+ if(d.store){const sid=R.storeAt[f][y*W+x];if(!sid)return'Place it inside a store area';for(let dy=0;dy<d.h;dy++)for(let dx=0;dx<d.w;dx++)if(R.storeAt[f][(y+dy)*W+x+dx]!==sid)return'Keep it inside one store'}
  if(k==='entrance'&&y!==BY1)return'Entrances go on the bottom row by the curb';
  if(k==='gate'&&!S.Z[f][(y+1)*W+x])return'Gates must be in the secure zone';
  if(k==='security'){if(S.Z[f][(y+2)*W+x+1])return'Lane entry must be outside the secure zone';if(y-1<BY0||!S.Z[f][(y-1)*W+x+1])return'Tile above the lane exit must be secure'}
@@ -293,6 +309,7 @@ function placeObj(k,f,x,y,free){
  const err=canPlace(k,f,x,y);if(err){toast(err,'bad');return null}
  const d=OD[k];if(!free){if(S.money<d.cost){toast('Not enough money','bad');return null}spend('build',d.cost)}
  const o={id:S.nid++,t:k,f,x,y};
+ if(d.fx){const pk=Object.keys(PROD).find(q=>PROD[q].fx===k);o.prod=pk;o.price=PROD[pk].p;o.stock=MAXSTOCK;if(!free)spend('goods',MAXSTOCK*PROD[pk].c)}
  if(k==='gate'||k==='carousel'){const used=new Set(S.objs.filter(q=>q.t===k).map(q=>q.num));let n=1;while(used.has(n))n++;o.num=n}
  S.objs.push(o);rebuild();
  if(k==='gate')autoLinkGate(o);
@@ -320,13 +337,13 @@ function doorPos(a){const ty=PT[a.type];const fw=Math.max(5/TS,ty.len*.12);retur
 
 // ================= paint =================
 function applyPaint(k,a,b){
- if(k==='_belt')return paintBelt(a,b);if(k==='_scan')return paintScan(a,b);
+ if(k==='_belt')return paintBelt(a,b);if(k==='_store')return paintStore(a,b);if(k==='_scan')return paintScan(a,b);
  const f=R.floor,x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
  let cost=0,list=[];
  const secMode=k==='_sec'?!S.Z[f][a[1]*W+a[0]]:0;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;
   if(k==='_floor'){if(!inBZ(x,y)||S.T[f][i])continue;if(f>0&&S.T[f-1][i]!==1)continue;cost+=f?60:40;list.push(i)}
-  else if(k==='_wall'){if(S.T[f][i]!==1||R.occ[f][i])continue;cost+=25;list.push(i)}
+  else if(k==='_wall'){if(S.T[f][i]!==1||R.occ[f][i]||R.storeAt[f][i])continue;cost+=25;list.push(i)}
   else if(k==='_sec'){if(S.T[f][i])list.push(i)}
   else list.push(i)}
  if(cost>S.money){toast('Not enough money for that area','bad');return}
@@ -334,7 +351,7 @@ function applyPaint(k,a,b){
  if(k==='_erase'){const os=new Set(),ss=new Set();
   for(const i of list){const id=R.occ[f][i];if(id)os.add(objById(id));const x=i%W,y=(i/W)|0;if(y>=8&&y<=17)for(const s of S.stands)if(x>=s.x&&x<s.x+SS[s.size].w)ss.add(s)}
   for(const o of os)if(o)removeObj(o,true);for(const s of ss)removeStand(s);
-  if(!os.size&&!ss.size){let n=0;for(const i of list){if(S.T[f][i]===2){S.T[f][i]=1;n++}else if(S.T[f][i]===1&&!R.occ[f][i]&&!(f<NF-1&&S.T[f+1][i])){S.T[f][i]=0;S.Z[f][i]=0;n++;earn('build',f?30:20)}}}
+  if(!os.size&&!ss.size){const sl=list.filter(i=>R.storeAt[f][i]);if(sl.length){for(const st of S.stores)if(st.f===f)st.tiles=st.tiles.filter(i=>!sl.includes(i));S.stores=S.stores.filter(st=>st.tiles.length);rebuild();toast(`Removed ${sl.length} store tile${sl.length>1?'s':''}`);return}let n=0;for(const i of list){if(S.T[f][i]===2){S.T[f][i]=1;n++}else if(S.T[f][i]===1&&!R.occ[f][i]&&!(f<NF-1&&S.T[f+1][i])){S.T[f][i]=0;S.Z[f][i]=0;n++;earn('build',f?30:20)}}}
   rebuild();return}
  if(!list.length){if(k==='_floor'&&f>0)toast('Upper floors need floor underneath','bad');return}
  spend('build',cost);
@@ -458,9 +475,9 @@ function stepPath(p,dt){const nd=p.path[p.pi],nf=(nd/N)|0,r=nd%N,nx=r%W,ny=(r/W)
  if(nf!==p.f){const lf=Math.min(nf,p.f),typ=R.link[lf][r];p.vtd=p.vt=VT[typ]||1.5;p.vtf=nf;p.x=nx+.5;p.y=ny+.5;if(typ===3){const o=objById(R.occ[lf][r]);if(o)o.lu=S.time}p.pi++;if(p.pi>=p.path.length){p.path=null;const c=p.onArr;p.onArr=null;p.vend=c}return}
  const last=p.pi===p.path.length-1;
  if(moveTo(p,nx+.5+(last?0:p.ox),ny+.5+(last?0:p.oy),dt*SPD)){p.pi++;if(p.pi>=p.path.length){p.path=null;const c=p.onArr;p.onArr=null;c&&c()}}}
-function qpos(o,i){const d=OD[o.t],sx=o.x+d.svc[0]+.5,sy=o.y+d.svc[1]+.5;const col=Math.floor(i/10),r=i%10;return[sx+col*.55,sy+.75+(col%2?9-r:r)*.5]}
+function qpos(o,i){const d=OD[o.t],sv=o.svc||d.svc,sx=o.x+sv[0]+.5,sy=o.y+sv[1]+.5;const col=Math.floor(i/10),r=i%10;return[sx+col*.55,sy+.75+(col%2?9-r:r)*.5]}
 function goQueue(p,o,m){const d=OD[o.t];const[qx,qy]=qpos(o,o.q.length+o.inb);let g=[o.f,Math.floor(qx),Math.floor(qy)];
- if(!walk(g[0],g[1],g[2],m))g=[o.f,o.x+d.svc[0],o.y+d.svc[1]];
+ if(!walk(g[0],g[1],g[2],m)){const sv=o.svc||d.svc;g=[o.f,o.x+sv[0],o.y+sv[1]]}
  o.inb++;p.inbObj=o;
  const ok=goTo(p,[g],m,()=>{if(p.inbObj===o){o.inb=Math.max(0,o.inb-1);p.inbObj=null}o.q.push(p);p.qObj=o;p.st='q'});
  if(!ok){o.inb=Math.max(0,o.inb-1);p.inbObj=null}return ok}
@@ -474,17 +491,37 @@ function think(p){if(p.dead)return;p.st='';
  if(p.missed)return goExit(p);
  if(p.bag&&!p.checked){if(S.objs.some(o=>o.t==='checkin')){if(tryQueue(p,['checkin'],1))return;if(!S.objs.some(o=>o.t==='checkin'&&o.on))alert('chkst','Check-in desks have no agents. Hire staff in Staff');else alert('chk','Passengers can\u2019t reach a check-in desk');return retry(p)}
   p.checked=true;p.mood-=12;alert('nochk','No check-in desk, so bags can\u2019t be checked')}
+ if(!p.sec&&!p.land&&p.inst.boardOpen-S.time>75){p.land=1;if(Math.random()<.45&&goStore(p,p.hn>.4?'food':(Math.random()<.5?'shop':'food')))return}
  if(!p.sec){if(S.objs.some(o=>o.t==='security')){if(tryQueue(p,['security'],1))return;if(!S.objs.some(o=>o.t==='security'&&o.on))alert('secst','Security lanes have no officers. Hire staff in Staff');else alert('sec','Passengers can\u2019t reach a security lane')}else alert('nosec','Build a security lane between landside and the secure zone');return retry(p,2)}
  thinkAir(p)}
 function thinkAir(p){const I=p.inst,g=gateOf(I);p.mask=2;
  const until=I.boardOpen-S.time;
  if(g&&until<16)return goGateWait(p);
- const opts=[];if(p.bl>.5)opts.push(['restroom']);if(p.hn>.45)opts.push(FOODS.slice().sort(()=>Math.random()-.5));if(p.sh>.45&&!p.shopped)opts.push(SHOPS.slice().sort(()=>Math.random()-.5));
+ const opts=[];if(p.bl>.5)opts.push('wc');if(p.hn>.45)opts.push('food');if(p.sh>.45&&!p.shopped)opts.push('shop');
  opts.sort(()=>Math.random()-.5);
- if(until>22)for(const t of opts){const have=S.objs.some(o=>t.includes(o.t));if(!have){p.mood-=4;continue}if(tryQueue(p,t,2))return}
+ if(until>22)for(const t of opts){
+  if(t==='wc'){if(tryQueue(p,['restroom'],2))return;continue}
+  if(t==='food'){const k=FOODS.slice().sort(()=>Math.random()-.5);if(Math.random()<.5){if(goStore(p,'food')||tryQueue(p,k,2))return}else if(tryQueue(p,k,2)||goStore(p,'food'))return;p.mood-=3;continue}
+  if(t==='shop'){if(goStore(p,'shop')||tryQueue(p,SHOPS.slice().sort(()=>Math.random()-.5),2))return;p.mood-=2;p.shopped=1;continue}}
  if(p.bl>.9&&!S.objs.some(o=>o.t==='restroom'))alert('wc','Passengers need restrooms airside');
  if(g)return goGateWait(p);
  wander(p)}
+function storeOpen(st){return S.objs.some(o=>o.t==='register'&&o.store===st.id&&o.on>0)}
+function goStore(p,want){const c=[];
+ for(const st of S.stores){if(!st.tiles.length)continue;const i0=st.tiles[0],z=S.Z[st.f][i0];if((p.mask===2&&!z)||(p.mask===1&&z))continue;if(!storeOpen(st))continue;
+  const fx=S.objs.filter(o=>o.store===st.id&&OD[o.t].fx&&o.prod&&o.stock>0&&PROD[o.prod].k===want);if(!fx.length)continue;
+  c.push({st,fx,d:Math.abs(i0%W-p.x)+Math.abs((i0/W|0)-p.y)+Math.abs(st.f-p.f)*6})}
+ for(const q of c)q.w=1/(1+q.d/10);const order=[];while(c.length&&order.length<3){let t=Math.random()*c.reduce((x,q)=>x+q.w,0),k=0;while(k<c.length-1&&(t-=c[k].w)>0)k++;order.push(c.splice(k,1)[0])}
+ for(const{st,fx}of order){const list=fx.sort(()=>Math.random()-.5).slice(0,1+Math.floor(Math.random()*3));p.cart=[];p.store=st.id;if(visitNext(p,list,true))return true;p.cart=null;p.store=null}
+ return false}
+function fixAcc(o,m){for(const[dx,dy]of[[0,1],[0,-1],[-1,0],[1,0]]){const x=o.x+dx,y=o.y+dy;if(walk(o.f,x,y,m))return[o.f,x,y]}return null}
+function visitNext(p,list,first){
+ while(list.length){const o=list.shift();if(!objById(o.id)||o.stock<=0)continue;const acc=fixAcc(o,p.mask);if(!acc)continue;
+  if(goTo(p,[acc],p.mask,()=>{p.st='browse';p.dir=Math.atan2(o.y+.5-p.y,o.x+.5-p.x);timer(p,rnd(.5,1.1),()=>{if(objById(o.id)&&o.stock>0&&o.prod){const pr=PROD[o.prod],ch=clamp(.8*Math.pow(pr.p/o.price,2),.05,.95);if(Math.random()<ch){o.stock--;p.cart.push({v:o.price,k:pr.k});o.took=S.time}else p.mood-=1}visitNext(p,list,false)})}))return true}
+ if(first)return false;
+ const sid=p.store;
+ if(p.cart&&p.cart.length){const regs=S.objs.filter(o=>o.t==='register'&&o.store===sid&&o.on>0).sort((a,b)=>a.q.length-b.q.length);for(const r of regs)if(goQueue(p,r,p.mask))return true;p.mood-=8}
+ if(p.hn>.45)p.hn=.3;p.cart=null;p.store=null;p.shopped=1;think(p);return true}
 function findSeat(f,x,y,rad,types,m){let best=null,bd=1e9;
  for(const o of S.objs){if(o.f!==f||!types.includes(o.t))continue;const d=OD[o.t];
   for(let i=0;i<d.seats.length;i++){if(o.oc[i])continue;const sx=o.x+d.seats[i][0],sy=o.y+d.seats[i][1];const dist=Math.abs(sx-x)+Math.abs(sy-y);if(dist>rad||dist>=bd)continue;
@@ -502,6 +539,7 @@ function wander(p){const t=randNear(p.f,p.x,p.y,4,p.mask);if(t&&goTo(p,[t],p.mas
 function thinkArr(p){
  if(!p.rr){p.rr=1;if(Math.random()<.22&&tryQueue(p,['restroom'],0))return}
  if(p.claim&&!p.gotBag)return goClaim(p);
+ if(!p.land){p.land=1;p.mask=0;if(Math.random()<.15&&goStore(p,'food'))return}
  goExit(p)}
 function goClaim(p){const c=objById(p.inst.car);if(!c){p.mood-=30;p.claim=false;alert('nocar','Arriving passengers have no baggage claim');return goExit(p)}
  const t=Math.random(),pos=carSpot(c,t);const tile=nearWalk(c.f,pos[0],pos[1],0,3);
@@ -513,9 +551,10 @@ function goExit(p){const goals=[];for(let x=0;x<W;x++)if(R.ent[x])goals.push([0,
 function missFlight(p){p.missed=true;cleanup(p);p.mood-=50;S.stats.missed++;p.inst.missed++;goExit(p)}
 function board(p){p.boarded=true;p.inst.boarded++;p.inst.walking--;if(p.inst.air)conEarn(p.inst,PAXFEE);else earn('tickets',fare(p.inst.route));S.stats.served++;despawn(p)}
 // ---- services ----
-function svcStart(o,p){const d=OD[o.t];o.sv.push(p);p.svcObj=o;p.st='svc';const sx=o.x+d.svc[0]+.5,sy=o.y+d.svc[1]+.5;
+function svcStart(o,p){const d=OD[o.t];o.sv.push(p);p.svcObj=o;p.st='svc';const sv=o.svc||d.svc,sx=o.x+sv[0]+.5,sy=o.y+sv[1]+.5;
  const end=()=>{o.sv=o.sv.filter(q=>q!==p);p.svcObj=null};
- if(o.t==='checkin')glide(p,sx,sy,()=>timer(p,d.time*rnd(.7,1.3),()=>{checkBag(o,p);p.bag=false;p.checked=true;end();think(p)}));
+ if(o.t==='register')glide(p,sx,sy,()=>timer(p,d.time*rnd(.8,1.3),()=>{let v=0,food=0;for(const it of p.cart||[]){v+=it.v;earn(it.k==='food'?'food':'shops',it.v);if(it.k==='food')food=1}const st=S.stores.find(q=>q.id===o.store);if(st){st.today+=v;st.total=(st.total||0)+v}o.sales=(o.sales||0)+v;o.beep=S.time;S.stats.sales++;if(food)p.hn=0;p.mood+=5;p.buy=1;p.cart=null;p.store=null;p.shopped=1;end();think(p)}));
+ else if(o.t==='checkin')glide(p,sx,sy,()=>timer(p,d.time*rnd(.7,1.3),()=>{checkBag(o,p);p.bag=false;p.checked=true;end();think(p)}));
  else if(o.t==='security')secRun(o,p,end);
  else if(o.t==='gate')glide(p,sx,sy,()=>timer(p,d.time*rnd(.8,1.4),()=>{o.beep=S.time;end();p.inst.walking++;p.onBr=1;boardWalk(p,o)}));
  else if(o.t==='restroom')glide(p,sx,sy,()=>glide(p,o.x+rnd(.3,1.7),o.y+rnd(.3,1.4),()=>{p.hide=1;timer(p,d.time*rnd(.7,1.3),()=>{p.hide=0;p.bl=0;p.mood+=3;glide(p,sx,sy,()=>{end();think(p)})})}));
@@ -589,6 +628,13 @@ function paintBelt(a,b){
  if(cost>S.money){toast('Not enough money','bad');return}spend('build',cost);
  for(const[i,d]of set)S.B[i]=(S.B[i]>4?5:1)+d;
  rebuild();if(cost)toast(`Belt built for ${fm(cost)}`)}
+function paintStore(a,b){const f=R.floor,x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
+ const sid=R.storeAt[f][a[1]*W+a[0]];let st=sid?S.stores.find(q=>q.id===sid):null;const list=[];
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!inBZ(x,y))continue;const i=y*W+x;if(S.T[f][i]!==1||R.storeAt[f][i]||(R.occ[f][i]&&!OD[objById(R.occ[f][i]).t].store))continue;list.push(i)}
+ if(!list.length){if(!st)toast('Store areas go on empty floor','bad');return}
+ const cost=list.length*STORE_COST;if(cost>S.money){toast('Not enough money','bad');return}spend('build',cost);
+ if(!st){const used=new Set(S.stores.map(q=>q.name));st={id:S.nid++,f,name:STORENAMES.find(n=>!used.has(n))||'Shop '+(S.stores.length+1),col:STORECOLS[S.stores.length%STORECOLS.length],tiles:[],auto:true,today:0,total:0};S.stores.push(st)}
+ st.tiles.push(...list);rebuild();toast(`${st.name}: ${list.length} tiles for ${fm(cost)}. Add a register and fixtures`)}
 function paintScan(a,b){if(R.floor!==0){toast('Scanners go on ground-level belts','bad');return}
  const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);const list=[];
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const v=beltAt(x,y);if(v>=1&&v<=4)list.push(y*W+x)}
@@ -627,16 +673,17 @@ function misroute(b){spend('fines',150);const p=b.p;if(p&&!p.dead){p.mood-=30;p.
  alert('misroute','Bags went the wrong way: check-in belts must end at bag makeup, unload belts at a carousel')}
 
 // ================= staff =================
-const ROLES={checkin:{n:'Check-in agent',w:180,u:'desk'},security:{n:'Security officer',w:240,u:'sec'},gate:{n:'Gate agent',w:180,u:'gate'},bags:{n:'Baggage handler',w:160,u:'bags'},janitor:{n:'Janitor',w:120,u:'jan'}};
+const ROLES={checkin:{n:'Check-in agent',w:180,u:'desk'},security:{n:'Security officer',w:240,u:'sec'},gate:{n:'Gate agent',w:180,u:'gate'},bags:{n:'Baggage handler',w:160,u:'bags'},clerk:{n:'Store clerk',w:140,u:'clerk'},janitor:{n:'Janitor',w:120,u:'jan'}};
 const SHIFTS=[{n:'Early',a:240,b:840,t:'04:00–14:00'},{n:'Late',a:720,b:1320,t:'12:00–22:00'},{n:'Night',a:1200,b:1800,t:'20:00–06:00'}];
 const FNAMES=['Ava','Ben','Cleo','Dev','Eli','Fay','Gus','Hana','Ivan','Jade','Kai','Lena','Milo','Nia','Omar','Pia','Quinn','Rosa','Sam','Tara','Uma','Vic','Wes','Yara','Zane','Ana','Leo','Mei','Raj','Sol','Ines','Theo','Noor','Aiko','Bo','Cyrus'];
-const UNI={desk:['#1f4f8f','#ffcc00',null],gate:['#7a1f2b','#ffcc00',null],sec:['#22385e','#cfd6df','#1b2a44'],bags:['#f2a81d','#ff6a1a','#f2a81d'],jan:['#4f6b5a','#c9e265',null]};
-const staffOK=o=>!['checkin','security','gate'].includes(o.t)||o.on>0;
+const UNI={desk:['#1f4f8f','#ffcc00',null],gate:['#7a1f2b','#ffcc00',null],sec:['#22385e','#cfd6df','#1b2a44'],bags:['#f2a81d','#ff6a1a','#f2a81d'],clerk:['#3a3f47','#47cf78',null],jan:['#4f6b5a','#c9e265',null]};
+const staffOK=o=>!['checkin','security','gate','register'].includes(o.t)||o.on>0;
 function onDuty(sh,t){const m=((t%1440)+1440)%1440,s=SHIFTS[sh];return s.b>1440?(m>=s.a||m<s.b-1440):(m>=s.a&&m<s.b)}
 function posts(role){const out=[];for(const o of S.objs){
   if(role==='checkin'&&o.t==='checkin')out.push({o,k:0,x:o.x+.5,y:o.y+.22,dir:Math.PI/2});
   else if(role==='gate'&&o.t==='gate')out.push({o,k:0,x:o.x+.5,y:o.y+.12,dir:Math.PI/2});
   else if(role==='security'&&o.t==='security'){out.push({o,k:0,x:o.x+2.2,y:o.y+1.5,dir:Math.PI});out.push({o,k:1,x:o.x+2.2,y:o.y+.5,dir:Math.PI})}
+  else if(role==='clerk'&&o.t==='register'){const v=o.svc||[0,1];out.push({o,k:0,x:o.x+.5-v[0]*.34,y:o.y+.5-v[1]*.34,dir:Math.atan2(v[1],v[0])})}
   else if(role==='bags'&&(o.t==='makeup'||o.t==='unload'))out.push({o,k:0,x:o.x+OD[o.t].w-.3,y:o.y+OD[o.t].h+.3,dir:-Math.PI/2})}
  return out}
 function janNeed(){let n=0;for(let f=0;f<NF;f++){const A=S.T[f];for(let i=0;i<N;i++)if(A[i]===1)n++}return n?Math.max(1,Math.ceil(n/400)):0}
@@ -661,6 +708,7 @@ function staffTick(){
    const sc=p=>Math.abs(p.x-a.x)+Math.abs(p.y-a.y)+Math.abs(p.o.f-a.f)*8;
    const free=ps.filter(p=>!taken.has(p.o.id+':'+p.k)).sort((p,q)=>sc(p)-sc(q));
    for(const p of free){const t=nearWalk(p.o.f,p.x,p.y,0,4);if(!t)continue;if(goTo(a,[t],0,()=>glide(a,p.x,p.y,()=>{a.st='on';a.dir=p.dir}))){a.post=p;if(a.st!=='on')a.st='go';taken.add(p.o.id+':'+p.k);break}}}}
+ for(const o of S.objs){if(!OD[o.t].fx||!o.prod||o.stock>=MAXSTOCK)continue;const st=S.stores.find(q=>q.id===o.store);if(st&&st.auto)restockObj(o,false)}
  R.bagRun=S.objs.some(o=>(o.t==='makeup'||o.t==='unload')&&o.on>0);
  if(R.litter.length)for(const p of R.pax){let n=0;for(const l of R.litter)if(l.f===p.f&&Math.abs(l.x-p.x)<2&&Math.abs(l.y-p.y)<2)n++;if(n)p.mood-=Math.min(3,n*.6)}
  if(R.litter.length>30)alert('litter','Litter is piling up. Hire janitors in Staff');
@@ -691,10 +739,18 @@ function acceptOffer(id,quiet){const o=S.offers.find(q=>q.id===id);if(!o||(!quie
  earn('fees',o.bonus);c.earned+=o.bonus;S.offers=S.offers.filter(q=>q!==o);if(!quiet)toast(`Signed with ${AIRL[o.air].n}: ${o.fl.length} flight${o.fl.length>1?'s':''} a day`,'good')}
 function endContract(c,why){S.contracts=S.contracts.filter(q=>q!==c);S.sched=S.sched.filter(e=>e.con!==c.id);toast(`${AIRL[c.air].n} contract ${why}`,why==='ended'?'':'bad')}
 function conEarn(I,v){earn('fees',v);const c=S.contracts.find(q=>q.id===I.con);if(c)c.earned+=v}
-function conDay(){for(const c of[...S.contracts]){c.days--;if(c.days<=0)endContract(c,'ended')}
+function restockObj(o,all){if(!o.prod)return 0;const pr=PROD[o.prod],n=all?MAXSTOCK-o.stock:Math.min(2,MAXSTOCK-o.stock);if(n<=0)return 0;spend('goods',n*pr.c);o.stock+=n;return n*pr.c}
+function conDay(){for(const st of S.stores)st.today=0;for(const c of[...S.contracts]){c.days--;if(c.days<=0)endContract(c,'ended')}
  if(S.offers.length&&Math.random()<.6)S.offers.shift();while(S.offers.length<3)S.offers.push(makeOffer())}
 
 // ================= new drawing =================
+function drawStores(f){const T=TS;for(const st of S.stores){if(st.f!==f)continue;const set=new Set(st.tiles);
+  for(const i of st.tiles){const x=i%W,y=i/W|0;rect(x*T,y*T,T,T,((x+y)&1)?'#eadfcb':'#e3d5bb');rect(x*T,y*T+T*.5,T,1,'#d4c3a4')}
+  ctx.lineWidth=2.2;for(const i of st.tiles){const x=i%W,y=i/W|0;for(const[dx,dy,x0,y0,x1,y1]of[[0,-1,0,0,1,0],[0,1,0,1,1,1],[-1,0,0,0,0,1],[1,0,1,0,1,1]]){const nx=x+dx,ny=y+dy,j=ny*W+nx;if(set.has(j))continue;const open=nx>=0&&ny>=0&&nx<W&&ny<H&&S.T[f][j]===1&&!R.sol[f][j];
+   ctx.strokeStyle=st.col;ctx.setLineDash(open?[4,4]:[]);ctx.globalAlpha=open?.55:1;ctx.beginPath();ctx.moveTo((x+x0)*T,(y+y0)*T);ctx.lineTo((x+x1)*T,(y+y1)*T);ctx.stroke()}}
+  ctx.setLineDash([]);ctx.globalAlpha=1}}
+function drawStoreSigns(f){const T=TS;for(const st of S.stores){if(st.f!==f||!st.tiles.length)continue;let bi=st.tiles[0];for(const i of st.tiles){if((i/W|0)<(bi/W|0)||((i/W|0)===(bi/W|0)&&i%W<bi%W))bi=i}
+  const x=bi%W,y=bi/W|0;ctx.font='700 7px "Barlow Condensed",sans-serif';const w=ctx.measureText(st.name.toUpperCase()).width+8;rr(x*T+1,y*T-5,w,10,2,st.col);txt(st.name.toUpperCase(),x*T+5,y*T,7,'#fff','left')}}
 function drawBelts(){const T=TS,[x0,y0,x1,y1]=view(),off=R.bagRun?(S.time*30)%6:0;
  for(let y=Math.max(BY0,y0);y<=Math.min(BY1,y1);y++)for(let x=Math.max(BX0,x0);x<=Math.min(BX1,x1);x++){const v=S.B[y*W+x];if(!v)continue;const d=(v-1)%4;
   ctx.save();ctx.translate((x+.5)*T,(y+.5)*T);ctx.rotate(d*Math.PI/2);
@@ -834,6 +890,11 @@ function drawObj(o,cur){const d=OD[o.t],T=TS,X=o.x*T,Y=o.y*T,w=d.w*T,h=d.h*T,t=S
  case'restroom':{rect(X,Y,w,T*2,'#cfe3ef');for(let i=0;i<4;i++)rect(X+2+i*(w-4)/4,Y+2,(w-4)/4-2,T*.9,'#e9f3f9');rect(X+w/2-1,Y,2,T*2,'#8aa3b3');rect(X,Y+T*1.15,w,2,'#8aa3b3');
   circ(X+T*.5,Y+T*1.55,4,'#3b7dd8');circ(X+T*1.5,Y+T*1.55,4,'#e07bb0');rect(X,Y+T*2,w,2,'#5a6470');break}
  case'plant':{circ(X+T/2,Y+T/2,T*.42,'#8a7865');circ(X+T/2,Y+T/2,T*.34,'#5a3f2c');circ(X+T*.38,Y+T*.42,T*.22,'#3f8f47');circ(X+T*.62,Y+T*.46,T*.2,'#4fa957');circ(X+T*.5,Y+T*.62,T*.2,'#357a3c');break}
+ case'register':{rr(X+1,Y+2,T-2,T-4,3,'#e3dccd');rect(X+1,Y+2,T-2,3,'#c2b9a6');const bp=o.beep&&t-o.beep<.08;rr(X+T*.3,Y+T*.35,T*.4,T*.3,2,'#20242c');rect(X+T*.36,Y+T*.4,T*.28,T*.12,bp?'#3ddc84':'#4a6a5a');if(o.id&&!o.on){rr(X+2,Y+T-9,T-4,7,2,'#c8372b');txt('CLOSED',X+T/2,Y+T-5.4,5.5,'#fff')}break}
+ case'shelf':{rr(X+1,Y+2,T-2,T-4,2,'#8a7865');const pr=o.prod&&PROD[o.prod],n=pr?Math.ceil(o.stock/MAXSTOCK*6):0;for(let r=0;r<2;r++)for(let c=0;c<3;c++)rect(X+3+c*6.4,Y+5+r*7.5,5,6,r*3+c<n?pr.col:'#6b5d4c');if(pr&&!o.stock)txt('EMPTY',X+T/2,Y+T/2,6,'#ff8a80');break}
+ case'display':{rr(X+1,Y+1,T-2,T-2,3,'#aeb6c0');rr(X+3,Y+3,T-6,T-6,2,'#e6f2f8');const pr=o.prod&&PROD[o.prod],n=pr?Math.ceil(o.stock/MAXSTOCK*4):0;for(let k=0;k<4;k++)if(k<n)circ(X+7+(k%2)*10,Y+7+(k>>1)*10,3,pr.col);ctx.fillStyle='#ffffff55';ctx.fillRect(X+4,Y+4,3,T-8);if(pr&&!o.stock)txt('EMPTY',X+T/2,Y+T/2,6,'#c33');break}
+ case'fridge':{rr(X+1,Y+1,T-2,T-2,2,'#dfe6ec');rect(X+3,Y+3,T-6,T-8,'#9fd4ec');const pr=o.prod&&PROD[o.prod],n=pr?Math.ceil(o.stock/MAXSTOCK*8):0;for(let k=0;k<8;k++)if(k<n)rr(X+4+(k%4)*4.2,Y+4+(k>>2)*7,3,6,1,pr.col);rect(X+3,Y+T-5,T-6,2,'#8f969f');break}
+ case'coffee':{rr(X+1,Y+2,T-2,T-4,3,'#3a3f47');rr(X+4,Y+4,T*.45,T*.5,2,'#9aa1ab');const pr=o.prod&&PROD[o.prod],n=pr?Math.ceil(o.stock/MAXSTOCK*3):0;for(let k=0;k<3;k++)if(k<n){circ(X+T*.72,Y+6+k*5,2.2,'#f4f4f4');circ(X+T*.72,Y+6+k*5,1.2,pr.col)}if(o.took&&t-o.took<.4&&Math.sin(t*40)>0)circ(X+T*.35,Y+3,2,'#ffffffaa');break}
  case'makeup':{rr(X+1,Y+1,w-2,h-2,3,'#8d8c88');const fl=o.flash&&t-o.flash<.15;for(let i=0;i<2;i++){rr(X+4+i*T,Y+5,T-8,h-12,2,fl&&i===0?'#b9c0c8':'#6b7079');for(let j=0;j<4;j++)rect(X+6+i*T,Y+8+j*7,T-12,4,BAGS[(o.id+i*3+j)%BAGS.length])}txt('MAKEUP',X+w/2,Y+h-4,7,'#2b2f36');break}
  case'unload':{rr(X+1,Y+1,T-2,T-2,3,'#6b7079');rect(X+5,Y+4,T-10,T-10,'#2b2f36');const fl=o.flash&&t-o.flash<.1;ctx.strokeStyle=fl?'#ffcc00':'#c8ced6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X+T/2-4,Y+T/2-2);ctx.lineTo(X+T/2,Y+T/2+3);ctx.lineTo(X+T/2+4,Y+T/2-2);ctx.stroke();break}
  case'staffroom':{rect(X,Y,w,h,'#d9d2c3');rect(X,Y,w,2,'#7a6f5c');rect(X,Y,2,h,'#7a6f5c');rect(X+w-2,Y,2,h,'#7a6f5c');for(let i=0;i<4;i++)rect(X+4+i*9,Y+4,7,10,'#8f969f');rr(X+w/2-9,Y+h/2,18,10,3,'#c58b57');rect(X+w/2-3,Y+h-2,6,2,'#d9d2c3');txt('STAFF',X+w/2,Y+h-7,7,'#5a4f3c');break}
@@ -932,9 +993,9 @@ function draw(){
  const cur=R.floor;
  for(let f=0;f<cur;f++)drawTiles(f,true);
  if(cur>0){ctx.fillStyle='#0d1018aa';ctx.fillRect(BX0*TS,BY0*TS,(BX1-BX0+1)*TS,(BY1-BY0+1)*TS)}
- drawTiles(cur,false);if(cur===0)drawBelts();drawLitter(cur);
+ drawTiles(cur,false);drawStores(cur);if(cur===0)drawBelts();drawLitter(cur);
  for(const o of S.objs)if(o.f===cur||(OD[o.t].conn&&o.f+1===cur))drawObj(o,cur);
- if(cur===0){drawBags();drawScanTops()}
+ drawStoreSigns(cur);if(cur===0){drawBags();drawScanTops()}
  for(const f of R.fx)if(f.k==='bag'&&f.o.f===cur){const o=f.o,k=f.t/f.life;ctx.globalAlpha=1-k;rr((o.x+.5)*TS-3,(o.y+1-k*1.3)*TS-3,6,6,1,f.c);ctx.globalAlpha=1}
  const[vx0,vy0,vx1,vy1]=view();
  for(const p of R.pax)if(p.f===cur&&p.x>=vx0-1&&p.x<=vx1+2&&p.y>=vy0-1&&p.y<=vy1+2)drawPax(p);
@@ -961,7 +1022,7 @@ function draw(){
   ctx.globalAlpha=1;if(!ghost.ok&&ghost.err)txt(ghost.err,(ghost.x+ghost.w/2)*T,(ghost.y-.5)*T,11,'#b3261e')}
  if(paintR&&paintR.k==='_belt'){const T=TS,pts=beltPts(paintR.a,paintR.b);ctx.fillStyle='#ffcc0066';for(const[px,py]of pts)ctx.fillRect(px*T,py*T,T,T);const e=pts[pts.length-1];txt(`${pts.length} tiles · up to ${fm(pts.length*BELT_COST)}`,(e[0]+.5)*T,(e[1]-.7)*T,12,'#111')}
  else if(paintR){const T=TS,x0=Math.min(paintR.a[0],paintR.b[0]),y0=Math.min(paintR.a[1],paintR.b[1]),x1=Math.max(paintR.a[0],paintR.b[0]),y1=Math.max(paintR.a[1],paintR.b[1]);
-  const c={_floor:'#47cf78',_wall:'#62b6ff',_sec:'#62b6ff',_erase:'#ff5a4e',_scan:'#62b6ff'}[paintR.k];ctx.fillStyle=c+'44';ctx.fillRect(x0*T,y0*T,(x1-x0+1)*T,(y1-y0+1)*T);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.strokeRect(x0*T,y0*T,(x1-x0+1)*T,(y1-y0+1)*T);
+  const c={_floor:'#47cf78',_wall:'#62b6ff',_sec:'#62b6ff',_erase:'#ff5a4e',_scan:'#62b6ff',_store:'#e0794a'}[paintR.k];ctx.fillStyle=c+'44';ctx.fillRect(x0*T,y0*T,(x1-x0+1)*T,(y1-y0+1)*T);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.strokeRect(x0*T,y0*T,(x1-x0+1)*T,(y1-y0+1)*T);
   const n=(x1-x0+1)*(y1-y0+1);if(paintR.k==='_floor'||paintR.k==='_wall')txt(`${n} tiles · up to ${fm(n*(paintR.k==='_wall'?25:R.floor?60:40))}`,(x0+x1+1)/2*T,(y0-.6)*T,12,'#111')}
  if(R.sel){const s=R.sel,T=TS;ctx.strokeStyle='#ffcc00';ctx.lineWidth=2.5;
   if(s.o){const d=OD[s.o.t];ctx.strokeRect(s.o.x*T-2,s.o.y*T-2,d.w*T+4,d.h*T+4)}
@@ -1014,6 +1075,7 @@ function tap(cx,cy){const[wx,wy]=toWorld(cx,cy),x=wx/TS,y=wy/TS;
  let best=null,bd=.7;for(const p of R.pax){if(p.f!==R.floor||p.hide)continue;const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p}}if(best){R.sel={p:best};return showInsp()}
  for(const a of R.acs){if(Math.hypot(a.x-x,a.y-y)<PT[a.type].len*.55*(1+a.alt*.5)){R.sel={a};return showInsp()}}
  const tx=Math.floor(x),ty=Math.floor(y);if(tx>=0&&ty>=0&&tx<W&&ty<H){const id=R.occ[R.floor][ty*W+tx];if(id){R.sel={o:objById(id)};return showInsp()}}
+ if(tx>=0&&ty>=0&&tx<W&&ty<H){const sid=R.storeAt[R.floor][ty*W+tx];if(sid){R.sel={st:S.stores.find(q=>q.id===sid)};return showInsp()}}
  if(ty>=8&&ty<=17){const s=S.stands.find(s=>tx>=s.x&&tx<s.x+SS[s.size].w);if(s){R.sel={s};return showInsp()}}
  closeInsp()}
 function closeInsp(){R.sel=null;$('#insp').hidden=true}
@@ -1035,6 +1097,10 @@ function showInsp(){const el=$('#insp'),s=R.sel;if(!s){el.hidden=true;return}let
  else if(s.s){const st=s.s,g=st.gate&&objById(st.gate);const nxt=R.insts.filter(I=>I.stand===st.id&&I.st!=='gone').sort((a,b)=>a.arrT-b.arrT).slice(0,3);
   h=`<h4><span>Stand ${st.num} · ${st.size}</span><button id="ix">Close</button></h4><div class="kv"><span>Gate</span><span>${g?'Gate '+g.num:'None linked'}</span>${nxt.map(I=>`<span>${hm(I.arrT)}–${hm(I.depEff)}</span><span>${I.no} ${CITIES[I.route][1]}</span>`).join('')}</div>
   ${g?'':'<div class="msg bad">Build a gate desk near this stand, in the secure zone, so flights can use it.</div>'}<div class="row"><button id="idel">Demolish (+${fm(TOOLS['_'+st.size].cost/2)})</button></div>`}
+ else if(s.st){const st=s.st;if(!S.stores.includes(st)){closeInsp();return}const fx=S.objs.filter(o=>o.store===st.id&&OD[o.t].fx),regs=S.objs.filter(o=>o.store===st.id&&o.t==='register'),open=regs.some(o=>o.on);
+  h=`<h4><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${st.col};margin-right:6px"></i>${esc(st.name)}</span><button id="ix">Close</button></h4><div class="kv"><span>Sales today</span><span>${fm(st.today)}</span><span>All time</span><span>${fm(st.total||0)}</span><span>Size</span><span>${st.tiles.length} tiles</span><span>Fixtures</span><span>${fx.length}</span><span>Register</span><span style="color:${open?'var(--grn)':'var(--red)'}">${regs.length?(open?'Open':'No clerk'):'None yet'}</span><span>Products</span><span>${[...new Set(fx.map(o=>o.prod&&PROD[o.prod].n).filter(Boolean))].join(', ')||'–'}</span></div>
+  ${!regs.length?'<div class="msg bad">Add a Register (Build → Stores & food) so customers can pay.</div>':''}${!fx.length?'<div class="msg bad">Add shelves, display cases, fridges or a coffee station. Tap each one to choose what it sells.</div>':''}
+  <div class="row"><button data-auto="1" class="${st.auto?'y':''}">Auto-restock ${st.auto?'on':'off'}</button><button data-restockall="1">Restock all</button><button data-rename="1">Rename</button><button data-recolor="1">Color</button></div>`}
  else if(s.o){const o=s.o,d=OD[o.t];
   h=`<h4><span>${d.n}${o.num?' '+o.num:''}</span><button id="ix">Close</button></h4><div class="kv">`;
   if(o.q)h+=`<span>In line</span><span>${o.q.length}</span><span>Being served</span><span>${o.sv.length}</span>`;
@@ -1046,6 +1112,10 @@ function showInsp(){const el=$('#insp'),s=R.sel;if(!s){el.hidden=true;return}let
   if(o.t==='carousel')h+=`<span>Bags on belt</span><span>${o.bags.length}</span>`;
   h+='</div>';
   if(o.t==='gate'){const cur=S.stands.find(t=>t.gate===o.id);h+=`<div style="margin-top:8px;font-size:13px;color:var(--mut)">Linked stand</div><div class="row">${S.stands.slice().sort((a,b)=>a.num-b.num).map(t=>`<button data-link="${t.id}" class="${cur===t?'y':''}">Stand ${t.num} ${t.size}</button>`).join('')||'<span style="color:var(--mut)">No stands yet</span>'}</div>`}
+  if(OD[o.t].fx){const st=S.stores.find(q=>q.id===o.store);if(st)h+=`<div style="font-size:13px;color:var(--mut);margin-top:4px">In ${esc(st.name)}</div>`;
+   h+=`<div style="margin-top:8px;font-size:13px;color:var(--mut)">Sells</div><div class="row" style="margin-top:4px">${Object.keys(PROD).filter(k=>PROD[k].fx===o.t).map(k=>`<button data-prod="${k}" class="${o.prod===k?'y':''}">${PROD[k].n}</button>`).join('')}</div>`;
+   if(o.prod){const pr=PROD[o.prod],ch=clamp(.8*Math.pow(pr.p/o.price,2),.05,.95);h+=`<div class="kv" style="margin-top:8px"><span>Price</span><span>${fm(o.price)} <small style="color:var(--mut)">usual ${fm(pr.p)}</small></span><span>Shoppers who buy</span><span>${Math.round(ch*100)}%</span><span>Stock</span><span>${o.stock} / ${MAXSTOCK}</span><span>Costs you</span><span>${fm(pr.c)} each</span></div><div class="row"><button data-pr="-1" aria-label="Lower price">Price −</button><button data-pr="1" aria-label="Raise price">Price +</button><button data-restock="1" ${o.stock>=MAXSTOCK?'disabled':''}>Restock ${fm((MAXSTOCK-o.stock)*pr.c)}</button></div>`}}
+  if(o.t==='register'){const st=S.stores.find(q=>q.id===o.store);if(st)h+=`<div style="font-size:13px;color:var(--mut);margin-top:4px">In ${esc(st.name)} · sales today ${fm(st.today)}</div>`}
   if(o.t==='fids')h+=`<div class="row"><button id="ifids">Open flight board</button></div>`;
   h+=`<div class="row"><button id="idel">Demolish (+${fm(d.cost/2)})</button></div>`}
  el.innerHTML=h;el.hidden=false}
@@ -1053,6 +1123,14 @@ $('#insp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.id==='ix')return closeInsp();
  if(b.id==='ifids'){closeInsp();return openSheet('board')}
  if(b.id==='idel'){if(s.o){removeObj(s.o,true);toast('Demolished')}else if(s.s)removeStand(s.s);closeInsp();return}
+ const D=b.dataset;
+ if(D.prod&&s.o){s.o.prod=D.prod;s.o.price=PROD[D.prod].p;s.o.stock=0;const c=restockObj(s.o,true);toast(`Now selling ${PROD[D.prod].n} (stock ${fm(c)})`);return showInsp()}
+ if(D.pr&&s.o&&s.o.prod){const pr=PROD[s.o.prod],step=Math.max(1,Math.round(pr.p*.1));s.o.price=clamp(s.o.price+(+D.pr)*step,Math.ceil(pr.p*.5),Math.round(pr.p*2.5));return showInsp()}
+ if(D.restock&&s.o){const c=restockObj(s.o,true);if(c)toast(`Restocked for ${fm(c)}`);return showInsp()}
+ if(D.auto&&s.st){s.st.auto=!s.st.auto;return showInsp()}
+ if(D.restockall&&s.st){let c=0;for(const o of S.objs)if(o.store===s.st.id&&OD[o.t].fx)c+=restockObj(o,true);toast(c?`Restocked for ${fm(c)}`:'Everything is full');return showInsp()}
+ if(D.rename&&s.st){const used=new Set(S.stores.map(q=>q.name));const i=STORENAMES.indexOf(s.st.name);for(let k=1;k<=STORENAMES.length;k++){const n=STORENAMES[(i+k)%STORENAMES.length];if(!used.has(n)){s.st.name=n;break}}return showInsp()}
+ if(D.recolor&&s.st){s.st.col=STORECOLS[(STORECOLS.indexOf(s.st.col)+1)%STORECOLS.length];return showInsp()}
  if(b.dataset.link){const st=standById(+b.dataset.link);for(const t of S.stands)if(t.gate===s.o.id)t.gate=null;st.gate=s.o.id;toast(`Gate ${s.o.num} now serves stand ${st.num}`);showInsp()}});
 
 // ================= UI: tools, sheets =================
@@ -1136,7 +1214,7 @@ function renderSheet(){const b=$('#sb');let h='';const k=sheet==='air'?sched.ata
   h+=`<h3>Right now</h3><div class="kv"><span>Passengers in the terminal</span><span>${R.pax.length}</span><span>Planes on the field</span><span>${R.acs.length}</span><span>Boarded so far</span><span>${S.stats.served.toLocaleString()}</span><span>Missed flights</span><span>${S.stats.missed.toLocaleString()}</span></div>`}
  else if(k==='money'){$('#sh').textContent='Money';
   const led=S.led;let inc=0,exp=0;for(const k in led){if(led[k]>0)inc+=led[k];else exp-=led[k]}
-  const LB={tickets:'Tickets',fees:'Partner airline fees',food:'Food & drink',shops:'Shops',fuel:'Fuel',wages:'Staff wages',staff:'Upkeep',fines:'Bag handling & fines',fleet:'Aircraft',build:'Construction',routes:'Route licences',other:'Loan interest'};
+  const LB={tickets:'Tickets',fees:'Partner airline fees',food:'Food & drink',shops:'Shops',goods:'Store stock',fuel:'Fuel',wages:'Staff wages',staff:'Upkeep',fines:'Bag handling & fines',fleet:'Aircraft',build:'Construction',routes:'Route licences',other:'Loan interest'};
   h+=`<div class="big">${fm(S.money)}</div><div style="color:var(--mut);margin-bottom:8px">Rating ${rating().toFixed(1)} of 5 from the last ${S.moods.length} passengers</div>`;
   h+=`<h3>Today so far</h3><div class="kv">${Object.keys(LB).filter(k=>led[k]).map(k=>`<span>${LB[k]}</span><span style="color:${led[k]>0?'var(--grn)':'var(--red)'}">${fm(led[k])}</span>`).join('')}<span><b>Net</b></span><span><b>${fm(inc-exp)}</b></span></div>`;
   if(S.days.length){const mx=Math.max(1,...S.days.map(d=>Math.abs(d.net)));h+=`<h3>Daily profit</h3><div class="bars">${S.days.slice(-7).map(d=>`<div><span>${Math.abs(d.net)>=1000?(d.net/1000).toFixed(0)+'k':Math.round(d.net)}</span><i class="${d.net<0?'n':''}" style="height:${Math.max(3,Math.abs(d.net)/mx*80)}%"></i>D${d.d+1}</div>`).join('')}</div>`}
@@ -1151,6 +1229,7 @@ function renderSheet(){const b=$('#sb');let h='';const k=sheet==='air'?sched.ata
   <li><b>Baggage claim.</b> Put a carousel landside on the ground level. Arrivals walk from the gate to the belt, then out the doors.</li>
   <li><b>Baggage belts.</b> Build → Baggage. Drag a belt from behind your check-in desks (the tile above each desk) to a Bag makeup, with a Bag scanner on the way. For arrivals, belt from the tile below a Bag unload into a carousel. Without belts, bags are hand-carried: $6 each and slower.</li>
   <li><b>Staff.</b> Desks, lanes, gates and belts need people. Open Staff and tap Hire for every empty post. Shifts overlap so the handover is smooth. Janitors sweep up litter.</li>
+  <li><b>Stores.</b> Build → Stores &amp; food → Store area, and drag it over floor. Add a Register (staffed by a store clerk) plus shelves, display cases, fridges or a coffee station. Tap a fixture to choose what it sells and set its price; tap the store floor to rename it or turn auto-restock on and off.</li>
   <li><b>Levels.</b> Stairs, escalators and elevators join a level to the one above. Use the level buttons on the right.</li>
   <li><b>Airline.</b> Buy planes in Fleet, open destinations in Routes, then add flights in Timetable. Under Contracts, sign partner airlines that pay landing and passenger fees. Each flight lands, turns around at a gate, and leaves again for the same city.</li>
   <li><b>Keep them happy.</b> Short lines, food, shops, seats and restrooms raise your rating, and a higher rating fills more seats.</li></ol>
@@ -1214,14 +1293,20 @@ function starter(){S=blank();S.money=300000;S.time=4*60+50;const f0=S.T[0],f1=S.
  P('entrance',0,13,37);P('entrance',0,33,37);
  for(let x=7;x<=11;x++)P('checkin',0,x,29);
  P('security',0,14,27);P('security',0,17,27);P('security',0,20,27);
- P('carousel',0,29,30);P('restroom',0,39,32);P('cafe',0,24,31);P('fids',0,17,32);P('seats',0,24,35);P('seats',0,27,35);
+ P('carousel',0,29,30);P('restroom',0,39,32);P('fids',0,17,32);P('seats',0,24,35);P('seats',0,27,35);
  for(const[x,y]of[[6,37],[41,37],[22,36],[12,33],[36,30]])P('plant',0,x,y);
+ const mkStore=(f,x0,y0,x1,y1,name,col,fx)=>{const st={id:S.nid++,f,name,col,tiles:[],auto:true,today:0,total:0};for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)st.tiles.push(y*W+x);S.stores.push(st);rebuild();for(const[k,x,y,pr]of fx){const o=P(k,f,x,y);if(o&&pr){o.prod=pr;o.price=PROD[pr].p;o.stock=MAXSTOCK}}};
+ mkStore(0,20,23,24,25,'Duty Free','#7c4fb0',[['display',20,23,'perf'],['display',21,23,'watch'],['display',22,23,'sun'],['shelf',23,23,'choc'],['fridge',24,23,'water'],['register',24,25]]);
+ mkStore(0,30,24,32,26,'Skyline Gifts','#e0794a',[['shelf',30,24,'souv'],['shelf',31,24,'toy'],['shelf',32,24,'pillow'],['register',32,26]]);
+ mkStore(0,9,24,10,26,'Compass News','#3a8f5c',[['shelf',9,24,'mag'],['shelf',10,24,'snack'],['register',10,26]]);
+ mkStore(1,37,18,39,20,'Jet Set Style','#c2407a',[['shelf',37,18,'cloth'],['display',38,18,'phones'],['display',39,18,'charger'],['register',39,20]]);
+ mkStore(0,25,32,27,33,'Runway Treats','#b5651d',[['coffee',25,32,'coffee'],['fridge',26,32,'sand'],['register',27,33]]);
  P('makeup',0,2,28);P('unload',0,31,28);P('staffroom',0,35,33);
  const g1=P('gate',0,12,19),g2=P('gate',0,19,19),g3=P('gate',0,29,19),g4=P('gate',0,38,19);
  for(const[x,y]of[[7,21],[9,21],[7,23],[15,21],[15,23],[25,21],[25,23],[31,21],[31,23],[34,22],[36,24]])P('seats',0,x,y);
- P('restroom',0,6,24);P('news',0,9,24);P('cafe',0,12,24);P('duty',0,19,24);P('souvenir',0,30,24);P('plant',0,23,22);P('fids',0,16,18);P('fids',0,32,18);
+ P('restroom',0,6,24);P('cafe',0,12,24);P('plant',0,23,22);P('fids',0,16,18);P('fids',0,32,18);
  P('escalator',0,40,21);P('stairs',0,41,22);P('elevator',0,22,19);
- P('burger',1,24,18);P('bar',1,27,18);P('cafe',1,31,18);P('restroom',1,34,18);P('fashion',1,37,18);
+ P('burger',1,24,18);P('bar',1,27,18);P('cafe',1,31,18);P('restroom',1,34,18);
  for(const x of[25,28,31,34])P('table',1,x,22);P('seats',1,37,24);P('seats',1,25,25);P('plant',1,24,21);P('plant',1,39,25);
  const st=S.stands.slice().sort((a,b)=>a.x-b.x);[g1,g2,g3,g4].forEach((g,i)=>{if(g&&st[i]){for(const s of S.stands)if(s.gate===g.id)s.gate=null;st[i].gate=g.id}});
  const rj={id:S.nid++,type:'rj',reg:'KS-101',loc:'away',ready:0},nb={id:S.nid++,type:'nb',reg:'KS-201',loc:'away',ready:0};S.planes.push(rj,nb);

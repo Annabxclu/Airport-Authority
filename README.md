@@ -15,6 +15,9 @@ Choose **Starter airport** for a working terminal, or **Empty airfield** to buil
 - **Arriving passengers:** jet bridge → baggage claim carousel (each person picks up their own bag) → out the doors.
 - **Airside:** small, medium and large stands with jet bridges. Planes land, taxi, park and get visits from a fuel truck and a baggage cart, then push back with a tug, hold short and take off. Only one plane uses the runway at a time.
 - **Airline:** six aircraft types, 16 routes and a daily timetable with a 24-hour chart for each plane. The timetable checks for clashes and has a "next free slot" helper.
+- **Baggage system:** lay conveyor belts from check-in through a bag scanner to bag makeup, and from a bag unload chute to a carousel. Bad routing gets bags stuck, misrouted or fined.
+- **Staff:** hire check-in agents, security officers, gate agents, baggage handlers and janitors on early, late and night shifts. They walk to their posts, and unstaffed desks close.
+- **Partner airlines:** sign contracts so other airlines fly from your gates and pay landing and passenger fees.
 - **Running the airport:** a departures and arrivals board, passenger moods and a star rating, daily profit and loss, loans, and a day/night cycle with runway lighting.
 
 ## Controls
